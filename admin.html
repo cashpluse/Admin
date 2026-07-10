@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CashPlus Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07090F;--surf:#0E1420;--surf2:#141C2A;--surf3:#1C2640;
+  --border:rgba(0,212,255,0.12);--text:#E8EAF0;--muted:#6B7490;
+  --gold:#F5C518;--gold2:#D4A800;--cyan:#00D4FF;--cyan2:#0099BB;
+  --green:#00E676;--red:#FF4444;--purple:#7C3AED;--purple2:#A855F7;--orange:#F97316;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;display:flex;}
+
+/* ── SIDEBAR ── */
+.sb{width:220px;min-height:100vh;background:var(--surf);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;z-index:200;transition:transform .3s;}
+.sb-logo{padding:18px 16px 14px;border-bottom:1px solid var(--border);}
+.sb-logo-t{font-family:'Orbitron',sans-serif;font-size:14px;font-weight:900;
+  background:linear-gradient(90deg,var(--gold),var(--cyan));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:2px;}
+.sb-logo-s{font-size:9px;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:1.5px;}
+.sb-nav{flex:1;padding:8px 0;overflow-y:auto;}
+.sb-sec{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;
+  padding:12px 16px 4px;font-weight:700;}
+.nl{display:flex;align-items:center;gap:8px;padding:9px 16px;cursor:pointer;
+  transition:all .2s;border-left:3px solid transparent;font-size:12px;font-weight:500;color:var(--muted);position:relative;}
+.nl:hover{background:var(--surf2);color:var(--text);}
+.nl.active{background:rgba(0,212,255,0.07);border-left-color:var(--cyan);color:var(--cyan);}
+.nl .ni{font-size:14px;width:17px;text-align:center;}
+.nbadge{position:absolute;right:12px;background:var(--red);color:#fff;
+  font-size:9px;font-weight:700;border-radius:20px;padding:1px 5px;min-width:16px;text-align:center;}
+.sb-foot{padding:12px 16px;border-top:1px solid var(--border);font-size:10px;color:var(--muted);}
+.admin-chip{display:inline-flex;align-items:center;gap:4px;
+  background:rgba(0,212,255,0.08);border:1px solid rgba(0,212,255,0.2);
+  border-radius:20px;padding:3px 9px;font-size:9px;color:var(--cyan);font-weight:700;margin-bottom:4px;}
+
+/* ── MAIN ── */
+.main{margin-left:220px;flex:1;min-height:100vh;}
+.topbar{display:flex;align-items:center;justify-content:space-between;
+  padding:12px 20px;background:var(--surf);border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:50;backdrop-filter:blur(10px);}
+.tb-title{font-family:'Orbitron',sans-serif;font-size:13px;font-weight:900;
+  background:linear-gradient(90deg,var(--gold),var(--cyan));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:1px;}
+.tb-right{display:flex;align-items:center;gap:8px;}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);
+  box-shadow:0 0 0 2px rgba(0,230,118,.25);animation:blink 2s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.rbtn{background:var(--surf2);border:1px solid var(--border);border-radius:7px;
+  padding:5px 12px;font-size:11px;font-weight:600;cursor:pointer;color:var(--text);transition:all .2s;}
+.rbtn:hover{border-color:var(--cyan);color:var(--cyan);}
+
+/* ── PANELS ── */
+.panel{display:none;padding:20px;animation:fi .25s ease;}
+.panel.active{display:block;}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── STATS ── */
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px;}
+.sc{background:var(--surf);border:1px solid var(--border);border-radius:12px;padding:15px;position:relative;overflow:hidden;}
+.sc::before{content:'';position:absolute;top:-15px;right:-15px;width:60px;height:60px;border-radius:50%;opacity:.12;}
+.sc.gold::before{background:var(--gold);}
+.sc.green::before{background:var(--green);}
+.sc.red::before{background:var(--red);}
+.sc.cyan::before{background:var(--cyan);}
+.sc.purple::before{background:var(--purple);}
+.sc.orange::before{background:var(--orange);}
+.sc-l{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px;}
+.sc-v{font-family:'Orbitron',sans-serif;font-size:22px;font-weight:900;line-height:1;}
+.sc.gold .sc-v{color:var(--gold);}
+.sc.green .sc-v{color:var(--green);}
+.sc.red .sc-v{color:var(--red);}
+.sc.cyan .sc-v{color:var(--cyan);}
+.sc.purple .sc-v{color:var(--purple2);}
+.sc.orange .sc-v{color:var(--orange);}
+.sc-s{font-size:10px;color:var(--muted);margin-top:4px;}
+
+/* ── TABLE CARD ── */
+.tc{background:var(--surf);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:16px;}
+.tc-h{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:8px;}
+.tc-t{font-family:'Orbitron',sans-serif;font-size:11px;font-weight:900;
+  background:linear-gradient(90deg,var(--gold),var(--cyan));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:1px;
+  display:flex;align-items:center;gap:6px;}
+.tc-a{display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+.fsel{background:var(--surf2);border:1px solid var(--border);border-radius:6px;
+  color:var(--text);font-size:11px;padding:5px 8px;cursor:pointer;outline:none;}
+.fsel:focus{border-color:var(--cyan);}
+.finp{background:var(--surf2);border:1px solid var(--border);border-radius:6px;
+  color:var(--text);font-size:11px;padding:5px 8px;outline:none;width:130px;}
+.finp:focus{border-color:var(--cyan);}
+.finp::placeholder{color:var(--muted);}
+table{width:100%;border-collapse:collapse;}
+thead th{padding:9px 14px;font-size:9px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.8px;color:var(--muted);text-align:left;background:var(--surf2);border-bottom:1px solid var(--border);}
+tbody tr{border-bottom:1px solid var(--border);transition:background .15s;}
+tbody tr:last-child{border:none;}
+tbody tr:hover{background:rgba(0,212,255,.02);}
+tbody td{padding:10px 14px;font-size:12px;vertical-align:middle;}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;
+  border-radius:20px;font-size:9px;font-weight:700;}
+.bp{background:rgba(245,197,24,.12);color:var(--gold);}
+.bs{background:rgba(0,230,118,.1);color:var(--green);}
+.bc{background:rgba(255,68,68,.1);color:var(--red);}
+.bpr{background:rgba(0,212,255,.1);color:var(--cyan);}
+.bbl{background:rgba(255,68,68,.12);color:var(--red);}
+.bac{background:rgba(0,230,118,.12);color:var(--green);}
+
+/* ── BUTTONS ── */
+.btn{padding:5px 10px;border-radius:6px;border:none;cursor:pointer;
+  font-size:10px;font-weight:700;font-family:'Inter',sans-serif;transition:all .2s;white-space:nowrap;}
+.btn:active{transform:scale(.94);}
+.btn-a{background:rgba(0,230,118,.1);color:var(--green);border:1px solid rgba(0,230,118,.2);}
+.btn-a:hover{background:var(--green);color:#000;}
+.btn-c{background:rgba(255,68,68,.1);color:var(--red);border:1px solid rgba(255,68,68,.2);}
+.btn-c:hover{background:var(--red);color:#fff;}
+.btn-p{background:rgba(0,212,255,.1);color:var(--cyan);border:1px solid rgba(0,212,255,.2);}
+.btn-p:hover{background:var(--cyan);color:#000;}
+.btn-bl{background:rgba(255,68,68,.1);color:var(--red);border:1px solid rgba(255,68,68,.2);}
+.btn-bl:hover{background:var(--red);color:#fff;}
+.btn-ub{background:rgba(0,230,118,.1);color:var(--green);border:1px solid rgba(0,230,118,.2);}
+.btn-ub:hover{background:var(--green);color:#000;}
+.btn-v{background:rgba(124,58,237,.1);color:var(--purple2);border:1px solid rgba(124,58,237,.2);}
+.btn-v:hover{background:var(--purple);color:#fff;}
+.btn-del{background:rgba(255,68,68,.1);color:var(--red);border:1px solid rgba(255,68,68,.2);}
+.btn-del:hover{background:var(--red);color:#fff;}
+.btn-pri{background:linear-gradient(135deg,var(--cyan),var(--purple));color:#fff;border:none;
+  padding:9px 18px;font-size:12px;border-radius:9px;font-family:'Inter',sans-serif;font-weight:700;}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#000;border:none;
+  padding:9px 18px;font-size:12px;border-radius:9px;font-family:'Inter',sans-serif;font-weight:700;}
+.abtnr{display:flex;gap:4px;flex-wrap:wrap;}
+
+/* ── FORM CARD ── */
+.fc{background:var(--surf);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:16px;}
+.fc-t{font-family:'Orbitron',sans-serif;font-size:11px;font-weight:900;margin-bottom:14px;
+  background:linear-gradient(90deg,var(--gold),var(--cyan));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:1px;}
+.frow{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:13px;}
+.fg{display:flex;flex-direction:column;gap:5px;}
+.fl{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;}
+.fi{background:var(--surf2);border:1px solid var(--border);border-radius:8px;
+  color:var(--text);font-size:13px;padding:8px 11px;outline:none;transition:all .2s;
+  font-family:'Inter',sans-serif;width:100%;}
+.fi:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,212,255,.07);}
+.fi::placeholder{color:var(--muted);}
+select.fi{cursor:pointer;}
+textarea.fi{resize:none;min-height:75px;}
+
+/* ── CHART ── */
+.chart-wrap{background:var(--surf);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px;}
+.chart-t{font-family:'Orbitron',sans-serif;font-size:10px;font-weight:900;margin-bottom:12px;
+  background:linear-gradient(90deg,var(--gold),var(--cyan));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:1px;}
+.bar-chart{display:flex;align-items:flex-end;gap:5px;height:100px;}
+.bar-col{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;}
+.bar{width:100%;border-radius:4px 4px 0 0;
+  background:linear-gradient(180deg,var(--cyan),var(--purple));min-height:3px;cursor:default;}
+.bar-label{font-size:8px;color:var(--muted);text-align:center;white-space:nowrap;}
+.bar-val{font-size:8px;color:var(--cyan);font-weight:700;}
+
+/* ── GIFT GRID ── */
+.gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;}
+.gi{background:var(--surf2);border:1px solid var(--border);border-radius:10px;padding:14px;}
+.gc-code{font-family:'Orbitron',sans-serif;font-size:16px;font-weight:900;color:var(--gold);
+  letter-spacing:3px;margin-bottom:8px;}
+.gc-meta{font-size:10px;color:var(--muted);display:flex;flex-direction:column;gap:3px;margin-bottom:8px;}
+.gp{background:var(--surf);border-radius:20px;height:4px;overflow:hidden;margin:5px 0;}
+.gp-f{height:100%;border-radius:20px;background:linear-gradient(90deg,var(--gold),var(--green));}
+
+/* ── NOTIF ITEM ── */
+.ni-item{display:flex;align-items:flex-start;gap:10px;padding:11px 15px;border-bottom:1px solid var(--border);}
+.ni-item:last-child{border:none;}
+.ni-ico{width:32px;height:32px;border-radius:8px;background:rgba(0,212,255,.1);
+  display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.ni-b{flex:1;}
+.ni-msg{font-size:12px;font-weight:600;line-height:1.4;}
+.ni-t{font-size:10px;color:var(--muted);margin-top:2px;}
+
+/* ── AGENT ITEM ── */
+.ag-item{background:var(--surf2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:8px;}
+.ag-id{font-family:'Orbitron',sans-serif;font-size:13px;color:var(--cyan);font-weight:700;margin-bottom:6px;letter-spacing:1px;}
+.ag-meta{font-size:11px;color:var(--muted);margin-bottom:10px;}
+
+/* ── WALLET EDITOR ── */
+.we-wrap{background:var(--surf2);border:1px dashed rgba(0,212,255,0.3);border-radius:10px;padding:14px;margin-bottom:12px;}
+.we-label{font-size:11px;color:var(--cyan);font-weight:600;margin-bottom:8px;}
+
+/* ── FULL ACCESS MODAL ── */
+.fa-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);
+  z-index:9999;align-items:flex-start;justify-content:center;overflow-y:auto;padding:24px 16px;}
+.fa-overlay.open{display:flex;}
+.fa-box{background:var(--surf);border:1px solid var(--border);border-radius:14px;
+  width:100%;max-width:680px;padding:22px;position:relative;}
+.fa-title{font-family:'Orbitron',sans-serif;font-size:13px;font-weight:900;
+  background:linear-gradient(90deg,var(--gold),var(--cyan));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  letter-spacing:1px;margin-bottom:16px;}
+
+/* ── MODAL ── */
+.mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);
+  z-index:9999;align-items:center;justify-content:center;padding:20px;}
+.mo.open{display:flex;}
+.mo-box{background:var(--surf);border:1px solid var(--border);border-radius:14px;
+  max-width:90vw;max-height:88vh;overflow:auto;padding:20px;position:relative;min-width:290px;}
+.mo-close{position:absolute;top:10px;right:10px;background:var(--surf2);
+  border:1px solid var(--border);border-radius:6px;width:28px;height:28px;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;}
+.mo-img{max-width:100%;max-height:60vh;border-radius:8px;display:block;}
+
+/* ── USER DETAIL ── */
+.ud-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);
+  z-index:9999;align-items:flex-start;justify-content:center;overflow-y:auto;padding:24px 16px;}
+.ud-ov.open{display:flex;}
+.ud-box{background:var(--surf);border:1px solid var(--border);border-radius:14px;
+  width:100%;max-width:560px;padding:20px;position:relative;}
+
+/* ── TOAST ── */
+.toast{position:fixed;top:16px;right:16px;z-index:99999;
+  background:var(--surf);border:1px solid var(--border);border-radius:10px;
+  padding:10px 15px;font-size:12px;font-weight:600;
+  transform:translateX(130%);transition:transform .4s cubic-bezier(.34,1.56,.64,1);
+  box-shadow:0 8px 28px rgba(0,0,0,.5);max-width:270px;}
+.toast.show{transform:translateX(0);}
+.toast.success{border-color:var(--green);color:var(--green);}
+.toast.error{border-color:var(--red);color:var(--red);}
+.toast.info{border-color:var(--cyan);color:var(--cyan);}
+
+.empty{text-align:center;padding:36px 16px;color:var(--muted);}
+.empty .ei{font-size:34px;margin-bottom:8px;}
+.empty p{font-size:12px;}
+
+/* ── MISC ── */
+.m{color:var(--muted);font-size:11px;}.tg{color:var(--gold);font-weight:700;}
+.tc2{color:var(--cyan);}
+.tgr{color:var(--green);}
+.tr{color:var(--red);}
+.mono{font-family:'Orbitron',sans-serif;font-size:10px;letter-spacing:.5px;}
+.fw7{font-weight:700;}
+.dash2{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-bottom:16px;}
+.divider{height:1px;background:var(--border);margin:14px 0;}
+.ham{display:none;background:var(--surf2);border:1px solid var(--border);
+  border-radius:7px;padding:5px 8px;cursor:pointer;font-size:15px;}
+@media(max-width:768px){
+  .sb{transform:translateX(-100%);}.sb.open{transform:translateX(0);}
+  .main{margin-left:0;}.ham{display:flex;}
+  .sg{grid-template-columns:1fr 1fr;}.dash2{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sb" id="sb">
+  <div class="sb-logo">
+    <div class="sb-logo-t">⚡ CASH+</div>
+    <div class="sb-logo-s">Admin Control Panel</div>
+  </div>
+  <div class="sb-nav">
+    <div class="sb-sec">Main</div>
+    <div class="nl active" onclick="go('home',this)"><span class="ni">🏠</span>Home</div>
+
+    <div class="sb-sec">Requests</div>
+    <div class="nl" onclick="go('deposit',this)">
+      <span class="ni">⬇️</span>Deposits
+      <span class="nbadge" id="dep-b" style="display:none">0</span>
+    </div>
+    <div class="nl" onclick="go('withdraw',this)">
+      <span class="ni">⬆️</span>Withdrawals
+      <span class="nbadge" id="wd-b" style="display:none">0</span>
+    </div>
+
+    <div class="sb-sec">Finance</div>
+    <div class="nl" onclick="go('send',this)"><span class="ni">💸</span>Send Balance</div>
+    <div class="nl" onclick="go('gift',this)"><span class="ni">🎁</span>Gift Codes</div>
+
+    <div class="sb-sec">Users</div>
+    <div class="nl" onclick="go('users',this)"><span class="ni">👥</span>Users / Block</div>
+    <div class="nl" onclick="go('notif',this)"><span class="ni">🔔</span>Notifications</div>
+    <div class="nl" onclick="go('txlog',this)"><span class="ni">🧾</span>Transactions</div>
+
+    <div class="sb-sec">Settings</div>
+    <div class="nl" onclick="go('wallet-set',this)"><span class="ni">💳</span>Deposit Wallet</div>
+    <div class="nl" onclick="go('agents',this)"><span class="ni">🤝</span>Agents</div>
+    <div class="nl" onclick="document.getElementById('fa-modal').classList.add('open')">
+      <span class="ni">🛠️</span>Full Access
+    </div>
+  </div>
+  <div class="sb-foot">
+    <div class="admin-chip">🔐 Super Admin</div>
+    <div>CashPlus Admin v3.0</div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="ham" onclick="document.getElementById('sb').classList.toggle('open')">☰</div>
+      <div class="tb-title" id="tbt">HOME</div>
+    </div>
+    <div class="tb-right">
+      <span style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--muted)"><div class="live-dot"></div>Live</span>
+      <button class="rbtn" onclick="refresh()">🔄 Refresh</button>
+    </div>
+  </div>
+
+  <!-- ══ HOME ══ -->
+  <div class="panel active" id="p-home">
+    <div class="sg" id="home-stats"></div>
+    <div class="dash2">
+      <div class="chart-wrap">
+        <div class="chart-t">📈 DAILY SIGNUPS (7 DAYS)</div>
+        <div class="bar-chart" id="chart-sig"></div>
+      </div>
+      <div class="chart-wrap">
+        <div class="chart-t">💰 DAILY DEPOSITS (7 DAYS)</div>
+        <div class="bar-chart" id="chart-dep"></div>
+      </div>
+    </div>
+    <div class="dash2">
+      <div class="tc"><div class="tc-h"><div class="tc-t">⬇️ PENDING DEPOSITS</div></div><div id="h-dep"></div></div>
+      <div class="tc"><div class="tc-h"><div class="tc-t">⬆️ PENDING WITHDRAWALS</div></div><div id="h-wd"></div></div>
+    </div>
+  </div>
+
+  <!-- ══ DEPOSITS ══ -->
+  <div class="panel" id="p-deposit">
+    <div class="tc">
+      <div class="tc-h">
+        <div class="tc-t">⬇️ DEPOSIT REQUESTS</div>
+        <div class="tc-a">
+          <select class="fsel" id="df" onchange="renderDeps()">
+            <option value="all">All</option><option value="pending">Pending</option>
+            <option value="approved">Approved</option><option value="processing">Processing</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+          <input class="finp" id="ds" placeholder="Search..." oninput="renderDeps()">
+        </div>
+      </div>
+      <div style="overflow-x:auto">
+        <table><thead><tr>
+          <th>TXID</th><th>User</th><th>Amount</th><th>Date</th><th>Status</th><th>Screenshot</th><th>Actions</th>
+        </tr></thead><tbody id="dt"></tbody></table>
+      </div>
+      <div id="de" class="empty" style="display:none"><div class="ei">📭</div><p>No deposits found</p></div>
+    </div>
+  </div>
+
+  <!-- ══ WITHDRAWALS ══ -->
+  <div class="panel" id="p-withdraw">
+    <div class="tc">
+      <div class="tc-h">
+        <div class="tc-t">⬆️ WITHDRAWAL REQUESTS</div>
+        <div class="tc-a">
+          <select class="fsel" id="wf" onchange="renderWds()">
+            <option value="all">All</option><option value="pending">Pending</option>
+            <option value="confirmed">Confirmed</option><option value="processing">Processing</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+          <input class="finp" id="ws" placeholder="Search..." oninput="renderWds()">
+        </div>
+      </div>
+      <div style="overflow-x:auto">
+        <table><thead><tr>
+          <th>TXID</th><th>User</th><th>Amount</th><th>Wallet</th><th>Date</th><th>Status</th><th>Actions</th>
+        </tr></thead><tbody id="wt"></tbody></table>
+      </div>
+      <div id="we" class="empty" style="display:none"><div class="ei">📭</div><p>No withdrawals found</p></div>
+    </div>
+  </div>
+
+  <!-- ══ SEND BALANCE ══ -->
+  <div class="panel" id="p-send">
+    <div class="fc">
+      <div class="fc-t">💸 SEND BALANCE (8-DIGIT UID)</div>
+      <div class="frow">
+        <div class="fg"><label class="fl">Account UID (8-digit)</label>
+          <input class="fi" id="sid" placeholder="12345678" maxlength="8"></div>
+        <div class="fg"><label class="fl">Amount (USD)</label>
+          <input class="fi" type="number" id="samt" placeholder="25.00" min="0.01" step="0.01"></div>
+        <div class="fg"><label class="fl">Note</label>
+          <input class="fi" id="snote" placeholder="Bonus, reward..."></div>
+      </div>
+      <button class="btn-gold" onclick="sendBal()">💸 Send Balance</button>
+      <div id="sr" style="margin-top:10px;font-size:12px;"></div>
+    </div>
+    <div class="tc">
+      <div class="tc-h"><div class="tc-t">📜 SEND HISTORY</div></div>
+      <div style="overflow-x:auto">
+        <table><thead><tr><th>To UID</th><th>User</th><th>Amount</th><th>Note</th><th>Date</th></tr></thead>
+        <tbody id="sh"></tbody></table>
+      </div>
+      <div id="se" class="empty" style="display:none"><div class="ei">📭</div><p>No sends yet</p></div>
+    </div>
+  </div>
+
+  <!-- ══ GIFT CODES ══ -->
+  <div class="panel" id="p-gift">
+    <div class="fc">
+      <div class="fc-t">🎁 CREATE GIFT CODE</div>
+      <div class="frow">
+        <div class="fg"><label class="fl">Code (blank = auto)</label>
+          <input class="fi" id="gc" placeholder="BONUS100" oninput="this.value=this.value.toUpperCase()"></div>
+        <div class="fg"><label class="fl">Amount (USD)</label>
+          <input class="fi" type="number" id="ga" placeholder="5.00" min="0.01" step="0.01"></div>
+        <div class="fg"><label class="fl">Max Claims</label>
+          <input class="fi" type="number" id="gm" placeholder="50" min="1"></div>
+      </div>
+      <button class="btn-gold" onclick="createGift()">✨ Create Gift Code</button>
+    </div>
+    <div class="tc">
+      <div class="tc-h"><div class="tc-t">🗂️ ACTIVE GIFT CODES</div></div>
+      <div id="gl" style="padding:14px"></div>
+    </div>
+  </div>
+
+  <!-- ══ USERS ══ -->
+  <div class="panel" id="p-users">
+    <div class="tc">
+      <div class="tc-h">
+        <div class="tc-t">👥 ALL USERS</div>
+        <div class="tc-a">
+          <select class="fsel" id="uf" onchange="renderUsers()">
+            <option value="all">All</option><option value="active">Active</option><option value="blocked">Blocked</option>
+          </select>
+          <input class="finp" id="us" placeholder="Name / UID..." oninput="renderUsers()">
+        </div>
+      </div>
+      <div style="overflow-x:auto">
+        <table><thead><tr>
+          <th>UID (8-digit)</th><th>Username</th><th>Balance</th><th>VIP</th><th>Deposited</th><th>Joined</th><th>Status</th><th>Actions</th>
+        </tr></thead><tbody id="ut"></tbody></table>
+      </div>
+      <div id="ue" class="empty" style="display:none"><div class="ei">👤</div><p>No users</p></div>
+    </div>
+  </div>
+
+  <!-- ══ NOTIFICATIONS ══ -->
+  <div class="panel" id="p-notif">
+    <div class="fc">
+      <div class="fc-t">📢 BROADCAST NOTIFICATION</div>
+      <div class="frow">
+        <div class="fg"><label class="fl">Title</label>
+          <input class="fi" id="nt" placeholder="🎉 Special Bonus!"></div>
+        <div class="fg"><label class="fl">Type</label>
+          <select class="fi" id="ntype">
+            <option value="info">ℹ️ Info</option><option value="bonus">🎁 Bonus</option>
+            <option value="warning">⚠️ Warning</option><option value="system">⚙️ System</option>
+          </select>
+        </div>
+      </div>
+      <div class="fg" style="margin-bottom:13px"><label class="fl">Message</label>
+        <textarea class="fi" id="nb" placeholder="Type message..."></textarea></div>
+      <div class="fg" style="margin-bottom:13px"><label class="fl">Image URL (optional)</label>
+        <input class="fi" id="ni-img" placeholder="https://..."></div>
+      <button class="btn-gold" onclick="sendNotif()">📢 Send to All Users</button>
+    </div>
+    <div class="tc">
+      <div class="tc-h"><div class="tc-t">📜 SENT NOTIFICATIONS</div></div>
+      <div id="nl2" style="padding:2px 0"></div>
+      <div id="ne" class="empty" style="display:none"><div class="ei">🔔</div><p>No notifications yet</p></div>
+    </div>
+  </div>
+
+  <!-- ══ TRANSACTIONS ══ -->
+  <div class="panel" id="p-txlog">
+    <div class="tc">
+      <div class="tc-h">
+        <div class="tc-t">🧾 ALL TRANSACTIONS</div>
+        <div class="tc-a">
+          <select class="fsel" id="txf" onchange="renderTx()">
+            <option value="all">All</option><option value="dep">Deposit</option><option value="wit">Withdraw</option>
+            <option value="game">Game</option><option value="refer">Referral</option><option value="gift">Gift</option>
+          </select>
+          <input class="finp" id="txs" placeholder="Search user..." oninput="renderTx()">
+        </div>
+      </div>
+      <div style="overflow-x:auto">
+        <table><thead><tr>
+          <th>User</th><th>UID</th><th>Type</th><th>Amount</th><th>Description</th><th>Date</th>
+        </tr></thead><tbody id="txt"></tbody></table>
+      </div>
+      <div id="txe" class="empty" style="display:none"><div class="ei">📭</div><p>No transactions</p></div>
+    </div>
+  </div>
+
+  <!-- ══ DEPOSIT WALLET SETTINGS ══ -->
+  <div class="panel" id="p-wallet-set">
+    <div class="fc">
+      <div class="fc-t">💳 DEPOSIT WALLET ADDRESS</div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:14px">Set the wallet address shown to users when they make a deposit. This will update in real-time in the CashPlus app.</p>
+      <div class="we-wrap">
+        <div class="we-label">Current Wallet Address</div>
+        <div id="cur-wallet" style="font-family:'Orbitron',sans-serif;font-size:11px;color:var(--gold);letter-spacing:1px;word-break:break-all;"></div>
+      </div>
+      <div class="fg" style="margin-bottom:13px"><label class="fl">New Wallet Address (USDT BEP-20)</label>
+        <input class="fi" id="w-addr" placeholder="0x..."></div>
+      <div class="fg" style="margin-bottom:13px"><label class="fl">Network / Label</label>
+        <input class="fi" id="w-net" placeholder="e.g. BEP-20 (BSC)"></div>
+      <div class="fg" style="margin-bottom:13px"><label class="fl">QR Code Image URL (optional)</label>
+        <input class="fi" id="w-qr" placeholder="https://...">
+        <div id="w-qr-preview" style="margin-top:8px;"></div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-gold" onclick="saveWallet()">💾 Save Wallet</button>
+        <button class="rbtn" onclick="previewQR()">👁 Preview QR</button>
+      </div>
+    </div>
+    <!-- Min/Max Deposit Settings -->
+    <div class="fc">
+      <div class="fc-t">⚙️ DEPOSIT RULES</div>
+      <div class="frow">
+        <div class="fg"><label class="fl">Min Deposit (USD)</label>
+          <input class="fi" type="number" id="dep-min" placeholder="10"></div>
+        <div class="fg"><label class="fl">Max Deposit (USD)</label>
+          <input class="fi" type="number" id="dep-max" placeholder="5000"></div>
+        <div class="fg"><label class="fl">Min Withdraw (USD)</label>
+          <input class="fi" type="number" id="wd-min" placeholder="200"></div>
+        <div class="fg"><label class="fl">Max Withdraw (USD)</label>
+          <input class="fi" type="number" id="wd-max" placeholder="10000"></div>
+      </div>
+      <button class="btn-pri" onclick="saveRules()">💾 Save Rules</button>
+    </div>
+  </div>
+
+  <!-- ══ AGENTS ══ -->
+  <div class="panel" id="p-agents">
+    <div class="fc">
+      <div class="fc-t">🤝 CREATE AGENT ACCOUNT</div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:14px">Agents can only manage Deposits & Withdrawals. No other access.</p>
+      <div class="frow">
+        <div class="fg"><label class="fl">Agent Username</label>
+          <input class="fi" id="ag-u" placeholder="agent1"></div>
+        <div class="fg"><label class="fl">Password</label>
+          <input class="fi" type="password" id="ag-p" placeholder="Password"></div>
+        <div class="fg"><label class="fl">Agent Name / Label</label>
+          <input class="fi" id="ag-n" placeholder="e.g. Area Agent 1"></div>
+      </div>
+      <button class="btn-gold" onclick="createAgent()">🤝 Create Agent</button>
+    </div>
+    <div class="tc">
+      <div class="tc-h"><div class="tc-t">🤝 ALL AGENTS</div></div>
+      <div id="ag-list" style="padding:14px"></div>
+      <div id="ag-empty" class="empty" style="display:none"><div class="ei">🤝</div><p>No agents yet</p></div>
+    </div>
+  </div>
+</div><!-- end .main -->
+
+<!-- ══ FULL ACCESS MODAL ══ -->
+<div class="fa-overlay" id="fa-modal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="fa-box">
+    <div class="modal-close" onclick="document.getElementById('fa-modal').classList.remove('open')" style="position:absolute;top:11px;right:11px;background:var(--surf2);border:1px solid var(--border);border-radius:6px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;">✕</div>
+    <div class="fa-title">🛠️ FULL ACCESS EDITOR</div>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:14px">Directly edit any user's data. Changes are saved immediately to localStorage.</p>
+    <div class="frow">
+      <div class="fg"><label class="fl">Find User by UID</label>
+        <input class="fi" id="fa-uid" placeholder="8-digit UID" maxlength="8"></div>
+      <div class="fg" style="align-self:flex-end">
+        <button class="btn-pri" onclick="faLoad()">🔍 Load User</button>
+      </div>
+    </div>
+    <div id="fa-result"></div>
+  </div>
+</div>
+
+<!-- SCREENSHOT MODAL -->
+<div class="mo" id="ss-mo" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="mo-box">
+    <div class="mo-close" onclick="document.getElementById('ss-mo').classList.remove('open')">✕</div>
+    <img class="mo-img" id="ss-img" src="" alt="">
+    <div style="margin-top:10px;font-size:11px;color:var(--muted)" id="ss-inf"></div>
+  </div>
+</div>
+
+<!-- USER DETAIL MODAL -->
+<div class="ud-ov" id="ud-ov" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="ud-box">
+    <div class="mo-close" onclick="document.getElementById('ud-ov').classList.remove('open')" style="position:absolute;top:11px;right:11px;background:var(--surf2);border:1px solid var(--border);border-radius:6px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;">✕</div>
+    <div id="ud-c"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════
+//  STORAGE — connected to cp_accounts (CashPlus-1)
+// ══════════════════════════════════════════════
+const S = {
+  accs: () => JSON.parse(localStorage.getItem('cp_accounts') || '[]'),
+  saveAccs: a => localStorage.setItem('cp_accounts', JSON.stringify(a)),
+  reqs: () => JSON.parse(localStorage.getItem('cp_dep_requests') || '[]'),
+  saveReqs: r => localStorage.setItem('cp_dep_requests', JSON.stringify(r)),
+  wReqs: () => JSON.parse(localStorage.getItem('cp_wd_requests') || '[]'),
+  saveWReqs: r => localStorage.setItem('cp_wd_requests', JSON.stringify(r)),
+  gifts: () => JSON.parse(localStorage.getItem('cp_gifts') || '{}'),
+  saveGifts: g => localStorage.setItem('cp_gifts', JSON.stringify(g)),
+  adminSends: () => JSON.parse(localStorage.getItem('cp_admin_sends') || '[]'),
+  saveAdminSends: s => localStorage.setItem('cp_admin_sends', JSON.stringify(s)),
+  notifs: () => JSON.parse(localStorage.getItem('cp_admin_notifs') || '[]'),
+  saveNotifs: n => localStorage.setItem('cp_admin_notifs', JSON.stringify(n)),
+  wallet: () => JSON.parse(localStorage.getItem('cp_wallet_cfg') || '{"addr":"0xac6b5b0695a6d509b9285e8f016488d3c486a29a","net":"BEP-20 (BSC)","qr":""}'),
+  saveWallet: w => localStorage.setItem('cp_wallet_cfg', JSON.stringify(w)),
+  rules: () => JSON.parse(localStorage.getItem('cp_rules') || '{"depMin":10,"depMax":5000,"wdMin":200,"wdMax":10000}'),
+  saveRules: r => localStorage.setItem('cp_rules', JSON.stringify(r)),
+  agents: () => JSON.parse(localStorage.getItem('cp_agents') || '[]'),
+  saveAgents: a => localStorage.setItem('cp_agents', JSON.stringify(a)),
+};
+
+// ══════════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════════
+const fd = d => d ? new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '—';
+const fa = n => '$' + parseFloat(n || 0).toFixed(2);
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
+
+const VIP = [{d:100,b:4},{d:250,b:8},{d:350,b:12},{d:550,b:16},{d:750,b:34},{d:999,b:66},{d:1500,b:79},{d:4500,b:150},{d:8000,b:250},{d:10000,b:500}];
+const vipLvl = dep => { let v=0; for(const x of VIP){ if((dep||0)>=x.d)v++; else break; } return v; };
+
+function toast(msg, t='success') {
+  const el = document.getElementById('toast');
+  el.textContent = ({success:'✅ ',error:'❌ ',info:'ℹ️ '}[t]||'') + msg;
+  el.className = `toast ${t} show`;
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 3400);
+}
+
+function badge(s) {
+  const m = {pending:'bp',approved:'bs',confirmed:'bs',cancelled:'bc',processing:'bpr',blocked:'bbl',active:'bac'};
+  const ic = {pending:'⏳',approved:'✅',confirmed:'✅',cancelled:'❌',processing:'🔄',blocked:'🚫',active:'🟢'};
+  return `<span class="badge ${m[s]||'bp'}">${ic[s]||'•'} ${cap(s)}</span>`;
+}
+
+function genCode() {
+  return Array.from({length:8},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*33)]).join('');
+}
+
+function syncSession(uid) {
+  try {
+    const sess = JSON.parse(localStorage.getItem('cp_session') || 'null');
+    if (sess && sess.uid === uid) {
+      const u = S.accs().find(a => a.uid === uid);
+      if (u) localStorage.setItem('cp_session', JSON.stringify({uid, ts: sess.ts}));
+    }
+  } catch(e) {}
+}
+
+function updateBadges() {
+  const dp = S.reqs().filter(r => r.status === 'pending').length;
+  const wp = S.wReqs().filter(r => r.status === 'pending').length;
+  const db = document.getElementById('dep-b'), wb = document.getElementById('wd-b');
+  db.textContent = dp; db.style.display = dp ? 'inline' : 'none';
+  wb.textContent = wp; wb.style.display = wp ? 'inline' : 'none';
+}
+
+// ══════════════════════════════════════════════
+//  NAV
+// ══════════════════════════════════════════════
+const TITLES = {home:'HOME',deposit:'DEPOSITS',withdraw:'WITHDRAWALS',send:'SEND BALANCE',
+  gift:'GIFT CODES',users:'USERS',notif:'NOTIFICATIONS',txlog:'TRANSACTIONS',
+  'wallet-set':'DEPOSIT WALLET',agents:'AGENTS'};
+
+function go(name, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nl').forEach(n => n.classList.remove('active'));
+  document.getElementById('p-' + name).classList.add('active');
+  if (el) el.classList.add('active');
+  document.getElementById('tbt').textContent = TITLES[name] || name.toUpperCase();
+  if (window.innerWidth <= 768) document.getElementById('sb').classList.remove('open');
+  renderPanel(name);
+}
+
+function refresh() {
+  const a = document.querySelector('.panel.active');
+  if (a) renderPanel(a.id.replace('p-', ''));
+  toast('Refreshed', 'info');
+}
+
+function renderPanel(n) {
+  if (n==='home') renderHome();
+  else if (n==='deposit') { renderDeps(); updateBadges(); }
+  else if (n==='withdraw') { renderWds(); updateBadges(); }
+  else if (n==='send') renderSendHist();
+  else if (n==='gift') renderGifts();
+  else if (n==='users') renderUsers();
+  else if (n==='notif') renderNotifs();
+  else if (n==='txlog') renderTx();
+  else if (n==='wallet-set') renderWalletSet();
+  else if (n==='agents') renderAgents();
+}
+
+// ══════════════════════════════════════════════
+//  HOME
+// ══════════════════════════════════════════════
+function renderHome() {
+  const accs = S.accs();
+  const dreqs = S.reqs();
+  const wreqs = S.wReqs();
+  const gifts = S.gifts();
+
+  const totalBal = accs.reduce((s,u) => s+(u.balance||0), 0);
+  const totalDep = accs.reduce((s,u) => s+(u.deposited||0), 0);
+  const totalWd = accs.reduce((s,u) => s+(u.withdrawn||0), 0);
+  const pDep = dreqs.filter(r => r.status==='pending').length;
+  const pWd = wreqs.filter(r => r.status==='pending').length;
+  const blocked = accs.filter(u => u.blocked).length;
+  const today = new Date().toDateString();
+  const todayNew = accs.filter(u => u.joinDate && new Date(u.joinDate).toDateString()===today).length;
+  const giftCount = Object.keys(gifts).length;
+
+  document.getElementById('home-stats').innerHTML = `
+    <div class="sc gold"><div class="sc-l">Total Users</div><div class="sc-v">${accs.length}</div><div class="sc-s">Registered</div></div>
+    <div class="sc cyan"><div class="sc-l">Today Signups</div><div class="sc-v">${todayNew}</div><div class="sc-s">New today</div></div>
+    <div class="sc green"><div class="sc-l">Total Deposited</div><div class="sc-v">${fa(totalDep)}</div><div class="sc-s">All-time</div></div>
+    <div class="sc red"><div class="sc-l">Total Withdrawn</div><div class="sc-v">${fa(totalWd)}</div><div class="sc-s">All-time</div></div>
+    <div class="sc cyan"><div class="sc-l">Total Balance</div><div class="sc-v">${fa(totalBal)}</div><div class="sc-s">All wallets</div></div>
+    <div class="sc orange"><div class="sc-l">Pending Deps</div><div class="sc-v">${pDep}</div><div class="sc-s">Need action</div></div>
+    <div class="sc purple"><div class="sc-l">Pending WDs</div><div class="sc-v">${pWd}</div><div class="sc-s">Need action</div></div>
+    <div class="sc red"><div class="sc-l">Blocked</div><div class="sc-v">${blocked}</div><div class="sc-s">Suspended</div></div>
+  `;
+
+  // Charts
+  const days = [];
+  for (let i=6;i>=0;i--) { const d=new Date(); d.setDate(d.getDate()-i); days.push({l:d.toLocaleDateString('en-US',{weekday:'short'}),ds:d.toDateString()}); }
+  const sigData = days.map(d => accs.filter(u=>u.joinDate&&new Date(u.joinDate).toDateString()===d.ds).length);
+  const depData = days.map(d => dreqs.filter(r=>r.status==='approved'&&new Date(r.date).toDateString()===d.ds).reduce((s,r)=>s+(r.amount||0),0));
+  renderChart('chart-sig', sigData, days.map(d=>d.l), true);
+  renderChart('chart-dep', depData, days.map(d=>d.l), false);
+
+  // Quick pending
+  const pd = dreqs.filter(r => r.status==='pending');
+  document.getElementById('h-dep').innerHTML = pd.length ? `
+    <table><thead><tr><th>User</th><th>Amount</th><th>Actions</th></tr></thead>
+    <tbody>${pd.slice(0,5).map(r=>`<tr>
+      <td><div class="fw7">${r.username||'?'}</div><div class="m mono">${r.uid}</div></td>
+      <td class="tgr fw7">${fa(r.amount)}</td>
+      <td><div class="abtnr">
+        <button class="btn btn-a" onclick="actDep('${r.id}','approved')">✅</button>
+        <button class="btn btn-p" onclick="actDep('${r.id}','processing')">🔄</button>
+        <button class="btn btn-c" onclick="actDep('${r.id}','cancelled')">❌</button>
+      </div></td>
+    </tr>`).join('')}</tbody></table>` :
+    '<div class="empty" style="padding:20px"><div class="ei">✅</div><p>No pending</p></div>';
+
+  const pw = wreqs.filter(r => r.status==='pending');
+  document.getElementById('h-wd').innerHTML = pw.length ? `
+    <table><thead><tr><th>User</th><th>Amount</th><th>Actions</th></tr></thead>
+    <tbody>${pw.slice(0,5).map(r=>`<tr>
+      <td><div class="fw7">${r.username||'?'}</div><div class="m mono">${r.uid}</div></td>
+      <td class="tr fw7">${fa(r.amount)}</td>
+      <td><div class="abtnr">
+        <button class="btn btn-a" onclick="actWd('${r.id}','confirmed')">✅</button>
+        <button class="btn btn-p" onclick="actWd('${r.id}','processing')">🔄</button>
+        <button class="btn btn-c" onclick="actWd('${r.id}','cancelled')">❌</button>
+      </div></td>
+    </tr>`).join('')}</tbody></table>` :
+    '<div class="empty" style="padding:20px"><div class="ei">✅</div><p>No pending</p></div>';
+
+  updateBadges();
+}
+
+function renderChart(id, data, labels, isInt) {
+  const el = document.getElementById(id); if (!el) return;
+  const max = Math.max(...data, 1);
+  el.innerHTML = data.map((v,i) => `
+    <div class="bar-col">
+      <div class="bar-val">${isInt ? v : fa(v)}</div>
+      <div class="bar" style="height:${Math.max(4,(v/max)*85)}px"></div>
+      <div class="bar-label">${labels[i]}</div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════════
+//  DEPOSITS
+// ══════════════════════════════════════════════
+function renderDeps() {
+  let reqs = S.reqs();
+  const f = document.getElementById('df').value;
+  const s = (document.getElementById('ds').value || '').toLowerCase();
+  if (f !== 'all') reqs = reqs.filter(r => r.status === f);
+  if (s) reqs = reqs.filter(r => (r.id+r.uid+r.username).toLowerCase().includes(s));
+  reqs.sort((a,b) => new Date(b.date)-new Date(a.date));
+
+  const tb = document.getElementById('dt'), em = document.getElementById('de');
+  if (!reqs.length) { tb.innerHTML=''; em.style.display='block'; return; }
+  em.style.display='none';
+
+  tb.innerHTML = reqs.map(r => `<tr>
+    <td><div class="mono tg">${r.id}</div></td>
+    <td><div class="fw7">${r.username||'?'}</div><div class="m mono">${r.uid}</div></td>
+    <td><span class="tgr fw7">${fa(r.amount)}</span></td>
+    <td class="m">${fd(r.date)}</td>
+    <td>${badge(r.status)}</td>
+    <td>${r.screenshot ? `<button class="btn btn-v" onclick="viewSS('dep','${r.id}')">🖼</button>` : '<span class="m">—</span>'}</td>
+    <td><div class="abtnr">
+      ${r.status==='pending'||r.status==='processing' ? `
+        <button class="btn btn-a" onclick="actDep('${r.id}','approved')">✅ Approve</button>
+        <button class="btn btn-p" onclick="actDep('${r.id}','processing')">🔄</button>
+        <button class="btn btn-c" onclick="actDep('${r.id}','cancelled')">❌</button>
+      ` : '<span class="m">—</span>'}
+    </div></td>
+  </tr>`).join('');
+}
+
+function actDep(id, status) {
+  const reqs = S.reqs();
+  const idx = reqs.findIndex(r => r.id === id);
+  if (idx === -1) return;
+  const req = reqs[idx], old = req.status;
+  req.status = status; reqs[idx] = req;
+  S.saveReqs(reqs);
+
+  // Update user balance
+  const accs = S.accs();
+  const ui = accs.findIndex(a => a.uid === req.uid);
+  if (ui !== -1) {
+    if (status === 'approved' && old !== 'approved') {
+      accs[ui].balance = (accs[ui].balance || 0) + req.amount;
+      accs[ui].deposited = (accs[ui].deposited || 0) + req.amount;
+      // VIP level upgrade
+      const newVip = vipLvl(accs[ui].deposited);
+      const oldVip = accs[ui].vipLevel || 0;
+      if (newVip > oldVip) {
+        const bonus = VIP[newVip-1].b;
+        accs[ui].balance += bonus;
+        accs[ui].transactions = accs[ui].transactions || [];
+        accs[ui].transactions.unshift({type:'dep',amount:bonus,desc:`VIP ${newVip} unlock bonus!`,date:new Date().toISOString()});
+      }
+      accs[ui].vipLevel = newVip;
+      accs[ui].transactions = accs[ui].transactions || [];
+      accs[ui].transactions.unshift({type:'dep',amount:req.amount,desc:'USDT Deposit (BEP-20) - Approved',date:new Date().toISOString()});
+    } else if (status === 'cancelled' && old === 'approved') {
+      accs[ui].balance = Math.max(0,(accs[ui].balance||0) - req.amount);
+      accs[ui].deposited = Math.max(0,(accs[ui].deposited||0) - req.amount);
+    }
+    S.saveAccs(accs);
+    syncSession(req.uid);
+  }
+
+  toast({approved:'✅ Deposit Approved!',cancelled:'❌ Cancelled',processing:'🔄 Set to Processing'}[status]||'Updated','success');
+  renderDeps(); updateBadges(); renderHome();
+}
+
+// ══════════════════════════════════════════════
+//  WITHDRAWALS
+// ══════════════════════════════════════════════
+function renderWds() {
+  let reqs = S.wReqs();
+  const f = document.getElementById('wf').value;
+  const s = (document.getElementById('ws').value || '').toLowerCase();
+  if (f !== 'all') reqs = reqs.filter(r => r.status === f);
+  if (s) reqs = reqs.filter(r => (r.id+r.uid+r.username).toLowerCase().includes(s));
+  reqs.sort((a,b) => new Date(b.date)-new Date(a.date));
+
+  const tb = document.getElementById('wt'), em = document.getElementById('we');
+  if (!reqs.length) { tb.innerHTML=''; em.style.display='block'; return; }
+  em.style.display='none';
+
+  tb.innerHTML = reqs.map(r => `<tr>
+    <td><div class="mono tg">${r.id}</div></td>
+    <td><div class="fw7">${r.username||'?'}</div><div class="m mono">${r.uid}</div></td>
+    <td><span class="tr fw7">${fa(r.amount)}</span></td>
+    <td><div class="mono" style="max-width:120px;overflow:hidden;text-overflow:ellipsis">${r.wallet||'—'}</div></td>
+    <td class="m">${fd(r.date)}</td>
+    <td>${badge(r.status)}</td>
+    <td><div class="abtnr">
+      ${r.status==='pending'||r.status==='processing' ? `
+        <button class="btn btn-a" onclick="actWd('${r.id}','confirmed')">✅ Confirm</button>
+        <button class="btn btn-p" onclick="actWd('${r.id}','processing')">🔄</button>
+        <button class="btn btn-c" onclick="actWd('${r.id}','cancelled')">❌</button>
+      ` : '<span class="m">—</span>'}
+    </div></td>
+  </tr>`).join('');
+}
+
+function actWd(id, status) {
+  const reqs = S.wReqs();
+  const idx = reqs.findIndex(r => r.id === id);
+  if (idx === -1) return;
+  const req = reqs[idx], old = req.status;
+  req.status = status; reqs[idx] = req;
+  S.saveWReqs(reqs);
+
+  const accs = S.accs();
+  const ui = accs.findIndex(a => a.uid === req.uid);
+  if (ui !== -1) {
+    if (status === 'cancelled' && old !== 'cancelled') {
+      // Refund
+      accs[ui].balance = (accs[ui].balance || 0) + req.amount;
+      accs[ui].withdrawn = Math.max(0, (accs[ui].withdrawn||0) - req.amount);
+      accs[ui].transactions = accs[ui].transactions || [];
+      accs[ui].transactions.unshift({type:'dep',amount:req.amount,desc:'Withdrawal cancelled - refund',date:new Date().toISOString()});
+    }
+    if (status === 'confirmed' && old !== 'confirmed') {
+      accs[ui].transactions = accs[ui].transactions || [];
+      accs[ui].transactions.unshift({type:'wit',amount:req.amount,desc:'USDT Withdrawal - Confirmed',date:new Date().toISOString()});
+    }
+    S.saveAccs(accs);
+    syncSession(req.uid);
+  }
+
+  toast({confirmed:'✅ Withdrawal Confirmed!',cancelled:'❌ Cancelled — Balance refunded',processing:'🔄 Processing'}[status]||'Updated','success');
+  renderWds(); updateBadges(); renderHome();
+}
+
+// Screenshot viewer
+function viewSS(type, id) {
+  const req = type==='dep' ? S.reqs().find(r=>r.id===id) : S.wReqs().find(r=>r.id===id);
+  if (!req || !req.screenshot) { toast('No screenshot', 'error'); return; }
+  document.getElementById('ss-img').src = req.screenshot;
+  document.getElementById('ss-inf').innerHTML = `<b>ID:</b> ${id} | <b>User:</b> ${req.username||'?'} (${req.uid}) | <b>Amount:</b> ${fa(req.amount)}`;
+  document.getElementById('ss-mo').classList.add('open');
+}
+
+// ══════════════════════════════════════════════
+//  SEND BALANCE
+// ══════════════════════════════════════════════
+function sendBal() {
+  const uid = document.getElementById('sid').value.trim();
+  const amt = parseFloat(document.getElementById('samt').value);
+  const note = document.getElementById('snote').value.trim() || 'Admin send';
+
+  if (!uid || uid.length !== 8) { toast('Enter valid 8-digit UID', 'error'); return; }
+  if (!amt || amt <= 0) { toast('Enter valid amount', 'error'); return; }
+
+  const accs = S.accs();
+  const ui = accs.findIndex(a => a.uid === uid);
+  if (ui === -1) { toast('User not found: ' + uid, 'error'); return; }
+  if (accs[ui].blocked) { toast('User is blocked', 'error'); return; }
+
+  accs[ui].balance = (accs[ui].balance || 0) + amt;
+  accs[ui].transactions = accs[ui].transactions || [];
+  accs[ui].transactions.unshift({type:'dep',amount:amt,desc:`Admin send: ${note}`,date:new Date().toISOString()});
+  S.saveAccs(accs);
+  syncSession(uid);
+
+  const hist = S.adminSends();
+  hist.unshift({to:uid,username:accs[ui].username,amount:amt,note,date:new Date().toISOString()});
+  S.saveAdminSends(hist);
+
+  document.getElementById('sid').value = '';
+  document.getElementById('samt').value = '';
+  document.getElementById('snote').value = '';
+  document.getElementById('sr').innerHTML = `<span style="color:var(--green);font-weight:600">✅ Sent ${fa(amt)} to ${accs[ui].username} (${uid})</span>`;
+  setTimeout(() => { document.getElementById('sr').innerHTML=''; }, 4000);
+  toast(`Sent ${fa(amt)} to ${accs[ui].username}`, 'success');
+  renderSendHist();
+}
+
+function renderSendHist() {
+  const h = S.adminSends();
+  const tb = document.getElementById('sh'), em = document.getElementById('se');
+  if (!h.length) { tb.innerHTML=''; em.style.display='block'; return; }
+  em.style.display='none';
+  tb.innerHTML = h.map(x => `<tr>
+    <td><div class="mono tg">${x.to}</div></td>
+    <td>${x.username||'—'}</td>
+    <td class="tgr fw7">${fa(x.amount)}</td>
+    <td class="m">${x.note||'—'}</td>
+    <td class="m">${fd(x.date)}</td>
+  </tr>`).join('');
+}
+
+// ══════════════════════════════════════════════
+//  GIFT CODES (compatible with cp_gifts from CashPlus-1)
+// ══════════════════════════════════════════════
+function createGift() {
+  const code = (document.getElementById('gc').value.trim().toUpperCase()) || genCode();
+  const amt = parseFloat(document.getElementById('ga').value);
+  const max = parseInt(document.getElementById('gm').value);
+
+  if (!amt || amt<=0) { toast('Enter valid amount','error'); return; }
+  if (!max || max<1) { toast('Enter max claims','error'); return; }
+
+  // Check old simple format (from CashPlus-1 giftCodes obj) and new format
+  let gifts = S.gifts();
+  // Support both formats: {CODE: amount} (old) and {CODE: {amount, max, claimed}} (new)
+  if (gifts[code]) { toast('Code already exists!','error'); return; }
+
+  gifts[code] = { amount: amt, maxClaims: max, claimed: 0, claimedBy: [], createdAt: new Date().toISOString() };
+  S.saveGifts(gifts);
+
+  document.getElementById('gc').value='';
+  document.getElementById('ga').value='';
+  document.getElementById('gm').value='';
+  toast(`Gift code ${code} created!`, 'success');
+  renderGifts();
+}
+
+function deleteGift(code) {
+  if (!confirm(`Delete "${code}"?`)) return;
+  const gifts = S.gifts();
+  delete gifts[code];
+  S.saveGifts(gifts);
+  toast('Deleted','error');
+  renderGifts();
+}
+
+function renderGifts() {
+  const gifts = S.gifts();
+  const keys = Object.keys(gifts);
+  const el = document.getElementById('gl');
+  if (!keys.length) { el.innerHTML='<div class="empty"><div class="ei">🎁</div><p>No gift codes yet</p></div>'; return; }
+
+  el.innerHTML = `<div class="gg">${keys.map(k => {
+    const g = gifts[k];
+    // Support both old (number) and new (object) format
+    if (typeof g === 'number') {
+      return `<div class="gi">
+        <div class="gc-code">${k}</div>
+        <div class="gc-meta"><span>💵 ${fa(g)}</span><span>♾️ Single-use (old format)</span></div>
+        <button class="btn btn-del" onclick="deleteGift('${k}')">🗑 Delete</button>
+      </div>`;
+    }
+    const pct = Math.min(100,((g.claimed||0)/g.maxClaims)*100);
+    return `<div class="gi">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div class="gc-code">${k}</div>
+        <button class="btn btn-del" onclick="deleteGift('${k}')">🗑</button>
+      </div>
+      <div class="gc-meta">
+        <span>💵 Value: <strong style="color:var(--text)">${fa(g.amount)}</strong></span>
+        <span>👥 Claims: <strong style="color:var(--text)">${g.claimed||0} / ${g.maxClaims}</strong></span>
+        <span>🕐 ${fd(g.createdAt)}</span>
+      </div>
+      <div class="gp"><div class="gp-f" style="width:${pct}%"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted)">
+        <span>${g.claimed||0} claimed</span><span>${g.maxClaims-(g.claimed||0)} left</span>
+      </div>
+      ${(g.claimed||0)>=g.maxClaims?'<div style="text-align:center;margin-top:7px;font-size:10px;color:var(--muted);font-weight:700">🏁 Fully Claimed</div>':''}
+    </div>`;
+  }).join('')}</div>`;
+}
+
+// ══════════════════════════════════════════════
+//  USERS / BLOCK
+// ══════════════════════════════════════════════
+function renderUsers() {
+  let accs = S.accs();
+  const f = document.getElementById('uf').value;
+  const s = (document.getElementById('us').value || '').toLowerCase();
+  if (f==='blocked') accs = accs.filter(u => u.blocked);
+  else if (f==='active') accs = accs.filter(u => !u.blocked);
+  if (s) accs = accs.filter(u => ((u.username||'')+(u.uid||'')).toLowerCase().includes(s));
+
+  const tb = document.getElementById('ut'), em = document.getElementById('ue');
+  if (!accs.length) { tb.innerHTML=''; em.style.display='block'; return; }
+  em.style.display='none';
+
+  tb.innerHTML = accs.map(u => `<tr>
+    <td>
+      <div class="mono tc2">${u.uid}</div>
+      ${u.blocked?'<div style="font-size:9px;color:var(--red);font-weight:700;margin-top:2px">🚫 SUSPENDED</div>':''}
+    </td>
+    <td class="fw7">${u.username||'—'}</td>
+    <td><span class="tgr fw7">${fa(u.balance)}</span></td>
+    <td><span class="tg fw7">VIP ${u.vipLevel||0}</span></td>
+    <td>${fa(u.deposited)}</td>
+    <td class="m">${fd(u.joinDate)}</td>
+    <td>${badge(u.blocked?'blocked':'active')}</td>
+    <td><div class="abtnr">
+      <button class="btn btn-v" onclick="viewUser('${u.uid}')">👁</button>
+      ${u.blocked
+        ? `<button class="btn btn-ub" onclick="blockUser('${u.uid}',false)">🔓 Unblock</button>`
+        : `<button class="btn btn-bl" onclick="blockUser('${u.uid}',true)">🚫 Block</button>`
+      }
+    </div></td>
+  </tr>`).join('');
+}
+
+function blockUser(uid, block) {
+  const accs = S.accs();
+  const ui = accs.findIndex(a => a.uid === uid);
+  if (ui === -1) return;
+  accs[ui].blocked = block;
+  S.saveAccs(accs);
+  // Force logout if blocking
+  if (block) {
+    try {
+      const sess = JSON.parse(localStorage.getItem('cp_session')||'null');
+      if (sess && sess.uid === uid) localStorage.removeItem('cp_session');
+    } catch(e){}
+  }
+  toast(block ? `🚫 ${uid} blocked` : `🔓 ${uid} unblocked`, block?'error':'success');
+  renderUsers();
+}
+
+function viewUser(uid) {
+  const u = S.accs().find(a => a.uid === uid);
+  if (!u) return;
+  const txs = (u.transactions||[]).slice(0,10);
+  document.getElementById('ud-c').innerHTML = `
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+      <div style="width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--cyan));
+        display:flex;align-items:center;justify-content:center;font-size:18px;color:#000;font-weight:900">
+        ${(u.username||'U')[0].toUpperCase()}
+      </div>
+      <div>
+        <div style="font-family:'Orbitron',sans-serif;font-size:15px;font-weight:900">${u.username}</div>
+        <div class="m mono">${u.uid}</div>
+      </div>
+      <div style="margin-left:auto">${badge(u.blocked?'blocked':'active')}</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px">
+      <div class="sc gold" style="padding:11px"><div class="sc-l">Balance</div><div class="sc-v" style="font-size:16px">${fa(u.balance)}</div></div>
+      <div class="sc green" style="padding:11px"><div class="sc-l">Deposited</div><div class="sc-v" style="font-size:16px">${fa(u.deposited)}</div></div>
+      <div class="sc red" style="padding:11px"><div class="sc-l">Withdrawn</div><div class="sc-v" style="font-size:16px">${fa(u.withdrawn)}</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
+      <div style="background:var(--surf2);border:1px solid var(--border);border-radius:8px;padding:10px">
+        <div class="m">VIP Level</div><div class="tg fw7" style="font-size:14px;margin-top:3px">VIP ${u.vipLevel||0}</div></div>
+      <div style="background:var(--surf2);border:1px solid var(--border);border-radius:8px;padding:10px">
+        <div class="m">Referrals</div><div class="fw7" style="font-size:14px;margin-top:3px">${(u.referrals||[]).length}</div></div>
+      <div style="background:var(--surf2);border:1px solid var(--border);border-radius:8px;padding:10px">
+        <div class="m">Game Earned</div><div style="color:var(--gold);font-weight:700;font-size:14px;margin-top:3px">${fa(u.gameEarned)}</div></div>
+      <div style="background:var(--surf2);border:1px solid var(--border);border-radius:8px;padding:10px">
+        <div class="m">Email</div><div class="fw7" style="font-size:11px;margin-top:3px;word-break:break-all">${u.email||'—'}</div></div>
+    </div>
+    <div style="font-family:'Orbitron',sans-serif;font-size:10px;font-weight:900;margin-bottom:8px;color:var(--cyan)">📋 RECENT TRANSACTIONS</div>
+    ${txs.length ? `<div style="display:flex;flex-direction:column;gap:5px">
+      ${txs.map(t=>{const cr=t.type!=='wit';return `<div style="display:flex;justify-content:space-between;align-items:center;background:var(--surf2);border-radius:7px;padding:8px 11px">
+        <div><div style="font-size:11px;font-weight:600">${t.desc||t.type}</div><div class="m">${fd(t.date)}</div></div>
+        <div style="text-align:right;font-weight:700;color:${cr?'var(--green)':'var(--red)'};">${cr?'+':'-'}${fa(t.amount)}</div>
+      </div>`;}).join('')}
+    </div>` : '<div class="empty" style="padding:14px"><p>No transactions</p></div>'}
+    <div style="margin-top:14px;display:flex;gap:7px">
+      ${u.blocked
+        ?`<button class="btn btn-ub" style="flex:1;padding:8px;font-size:11px" onclick="blockUser('${u.uid}',false);document.getElementById('ud-ov').classList.remove('open')">🔓 Unblock Account</button>`
+        :`<button class="btn btn-bl" style="flex:1;padding:8px;font-size:11px" onclick="blockUser('${u.uid}',true);document.getElementById('ud-ov').classList.remove('open')">🚫 Block Account</button>`
+      }
+    </div>
+  `;
+  document.getElementById('ud-ov').classList.add('open');
+}
+
+// ══════════════════════════════════════════════
+//  NOTIFICATIONS (push to each user's array)
+// ══════════════════════════════════════════════
+function sendNotif() {
+  const title = document.getElementById('nt').value.trim();
+  const body = document.getElementById('nb').value.trim();
+  const type = document.getElementById('ntype').value;
+  const img = document.getElementById('ni-img').value.trim();
+
+  if (!title) { toast('Enter title','error'); return; }
+  if (!body) { toast('Enter message','error'); return; }
+
+  const accs = S.accs();
+  const n = {id:'N'+Date.now(), title, body, type, img, date:new Date().toISOString(), sentTo:accs.length};
+
+  const notifs = S.notifs();
+  notifs.unshift(n);
+  S.saveNotifs(notifs);
+
+  // Push to each user's notifications array
+  accs.forEach(u => {
+    u.notifications = u.notifications || [];
+    u.notifications.unshift({...n, read:false});
+  });
+  S.saveAccs(accs);
+
+  try {
+    const sess = JSON.parse(localStorage.getItem('cp_session')||'null');
+    if (sess) { syncSession(sess.uid); }
+  } catch(e){}
+
+  document.getElementById('nt').value='';
+  document.getElementById('nb').value='';
+  document.getElementById('ni-img').value='';
+  toast(`📢 Sent to ${accs.length} users!`,'success');
+  renderNotifs();
+}
+
+function renderNotifs() {
+  const notifs = S.notifs();
+  const el = document.getElementById('nl2'), em = document.getElementById('ne');
+  if (!notifs.length) { el.innerHTML=''; em.style.display='block'; return; }
+  em.style.display='none';
+  const icons = {info:'ℹ️',bonus:'🎁',warning:'⚠️',system:'⚙️'};
+  el.innerHTML = notifs.map(n=>`
+    <div class="ni-item">
+      <div class="ni-ico">${icons[n.type]||'🔔'}</div>
+      <div class="ni-b">
+        <div class="ni-msg"><strong>${n.title}</strong></div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px;line-height:1.4">${n.body}</div>
+        ${n.img?`<img src="${n.img}" style="max-width:200px;border-radius:6px;margin-top:6px" onerror="this.style.display='none'">`:''}
+        <div class="ni-t">Sent to ${n.sentTo||0} users · ${fd(n.date)}</div>
+      </div>
+      <button class="btn btn-del" style="flex-shrink:0" onclick="deleteNotif('${n.id}')">🗑</button>
+    </div>`).join('');
+}
+
+function deleteNotif(id) {
+  S.saveNotifs(S.notifs().filter(n=>n.id!==id));
+  toast('Deleted','error'); renderNotifs();
+}
+
+// ══════════════════════════════════════════════
+//  TRANSACTIONS
+// ══════════════════════════════════════════════
+function renderTx() {
+  const accs = S.accs();
+  const f = document.getElementById('txf').value;
+  const s = (document.getElementById('txs').value||'').toLowerCase();
+  let all = [];
+  accs.forEach(u => { (u.transactions||[]).forEach(t => { all.push({...t,uid:u.uid,username:u.username}); }); });
+  if (f!=='all') all = all.filter(t=>t.type===f);
+  if (s) all = all.filter(t=>((t.username||'')+(t.uid||'')).toLowerCase().includes(s));
+  all.sort((a,b)=>new Date(b.date)-new Date(a.date));
+
+  const tb=document.getElementById('txt'),em=document.getElementById('txe');
+  if (!all.length) { tb.innerHTML='';em.style.display='block';return; }
+  em.style.display='none';
+  const ic={dep:'⬇️',wit:'⬆️',game:'🎮',refer:'🤝',gift:'🎁'};
+  tb.innerHTML=all.map(t=>{const cr=t.type!=='wit';return `<tr>
+    <td><div class="fw7">${t.username||'—'}</div></td>
+    <td><div class="mono tc2">${t.uid}</div></td>
+    <td>${ic[t.type]||'💸'} ${cap(t.type)}</td>
+    <td><span class="fw7" style="color:${cr?'var(--green)':'var(--red)'}">${cr?'+':'-'}${fa(t.amount)}</span></td>
+    <td class="m">${t.desc||'—'}</td>
+    <td class="m">${fd(t.date)}</td>
+  </tr>`;}).join('');
+}
+
+// ══════════════════════════════════════════════
+//  DEPOSIT WALLET SETTINGS
+// ══════════════════════════════════════════════
+function renderWalletSet() {
+  const w = S.wallet();
+  document.getElementById('cur-wallet').textContent = w.addr || '—';
+  document.getElementById('w-addr').value = w.addr || '';
+  document.getElementById('w-net').value = w.net || '';
+  document.getElementById('w-qr').value = w.qr || '';
+  const rules = S.rules();
+  document.getElementById('dep-min').value = rules.depMin || 10;
+  document.getElementById('dep-max').value = rules.depMax || 5000;
+  document.getElementById('wd-min').value = rules.wdMin || 200;
+  document.getElementById('wd-max').value = rules.wdMax || 10000;
+}
+
+function previewQR() {
+  const url = document.getElementById('w-qr').value.trim();
+  const prev = document.getElementById('w-qr-preview');
+  if (!url) { prev.innerHTML=''; return; }
+  prev.innerHTML = `<img src="${url}" style="max-width:150px;border-radius:8px;border:1px solid var(--border)" onerror="this.src='';this.nextSibling.style.display='block'"><span style="display:none;color:var(--red);font-size:11px">Image failed to load</span>`;
+}
+
+function saveWallet() {
+  const addr = document.getElementById('w-addr').value.trim();
+  const net = document.getElementById('w-net').value.trim();
+  const qr = document.getElementById('w-qr').value.trim();
+  if (!addr) { toast('Enter wallet address','error'); return; }
+  S.saveWallet({addr, net, qr});
+  document.getElementById('cur-wallet').textContent = addr;
+  toast('✅ Wallet address saved! Live in app.','success');
+}
+
+function saveRules() {
+  const depMin = parseFloat(document.getElementById('dep-min').value)||10;
+  const depMax = parseFloat(document.getElementById('dep-max').value)||5000;
+  const wdMin = parseFloat(document.getElementById('wd-min').value)||200;
+  const wdMax = parseFloat(document.getElementById('wd-max').value)||10000;
+  S.saveRules({depMin, depMax, wdMin, wdMax});
+  toast('✅ Rules saved!','success');
+}
+
+// ══════════════════════════════════════════════
+//  AGENTS
+// ══════════════════════════════════════════════
+function createAgent() {
+  const username = document.getElementById('ag-u').value.trim();
+  const pass = document.getElementById('ag-p').value.trim();
+  const name = document.getElementById('ag-n').value.trim() || username;
+  if (!username||!pass) { toast('Fill agent username and password','error'); return; }
+  const agents = S.agents();
+  if (agents.find(a=>a.username===username)) { toast('Agent username already exists','error'); return; }
+  const agentId = 'AGT-' + genCode().slice(0,6);
+  agents.push({id:agentId, username, password:pass, name, createdAt:new Date().toISOString(), permissions:['deposit','withdraw']});
+  S.saveAgents(agents);
+  document.getElementById('ag-u').value='';
+  document.getElementById('ag-p').value='';
+  document.getElementById('ag-n').value='';
+  toast(`Agent ${username} created!`,'success');
+  renderAgents();
+}
+
+function deleteAgent(id) {
+  if (!confirm('Delete this agent?')) return;
+  S.saveAgents(S.agents().filter(a=>a.id!==id));
+  toast('Agent deleted','error'); renderAgents();
+}
+
+function renderAgents() {
+  const agents = S.agents();
+  const el = document.getElementById('ag-list'), em = document.getElementById('ag-empty');
+  if (!agents.length) { el.innerHTML=''; em.style.display='block'; return; }
+  em.style.display='none';
+  el.innerHTML = agents.map(a=>`
+    <div class="ag-item">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <div class="ag-id">${a.id}</div>
+          <div class="fw7" style="font-size:13px">${a.name||a.username}</div>
+          <div class="ag-meta">@${a.username} · Created ${fd(a.createdAt)}</div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap">
+            ${(a.permissions||[]).map(p=>`<span class="badge bpr">${p}</span>`).join('')}
+          </div>
+        </div>
+        <button class="btn btn-del" onclick="deleteAgent('${a.id}')">🗑 Delete</button>
+      </div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════════
+//  FULL ACCESS EDITOR
+// ══════════════════════════════════════════════
+function faLoad() {
+  const uid = document.getElementById('fa-uid').value.trim();
+  if (!uid||uid.length!==8) { toast('Enter 8-digit UID','error'); return; }
+  const accs = S.accs();
+  const ui = accs.findIndex(a=>a.uid===uid);
+  if (ui===-1) { document.getElementById('fa-result').innerHTML=`<div style="color:var(--red);font-size:12px;margin-top:10px">❌ User not found</div>`; return; }
+  const u = accs[ui];
+
+  document.getElementById('fa-result').innerHTML = `
+    <div class="divider"></div>
+    <div style="font-family:'Orbitron',sans-serif;font-size:11px;color:var(--cyan);margin-bottom:12px">EDITING: ${u.username} (${uid})</div>
+    <div class="frow">
+      <div class="fg"><label class="fl">Username</label><input class="fi" id="fa-uname" value="${u.username||''}"></div>
+      <div class="fg"><label class="fl">Email</label><input class="fi" id="fa-email" value="${u.email||''}"></div>
+      <div class="fg"><label class="fl">Password</label><input class="fi" id="fa-pass" value="${u.password||''}"></div>
+      <div class="fg"><label class="fl">Balance (USD)</label><input class="fi" type="number" id="fa-bal" value="${(u.balance||0).toFixed(2)}" step="0.01"></div>
+      <div class="fg"><label class="fl">Total Deposited</label><input class="fi" type="number" id="fa-dep" value="${(u.deposited||0).toFixed(2)}" step="0.01"></div>
+      <div class="fg"><label class="fl">Total Withdrawn</label><input class="fi" type="number" id="fa-wd" value="${(u.withdrawn||0).toFixed(2)}" step="0.01"></div>
+      <div class="fg"><label class="fl">VIP Level (0-10)</label><input class="fi" type="number" id="fa-vip" value="${u.vipLevel||0}" min="0" max="10"></div>
+      <div class="fg"><label class="fl">Game Clicks</label><input class="fi" type="number" id="fa-gc" value="${u.gameClicks||0}"></div>
+      <div class="fg"><label class="fl">Game Earned</label><input class="fi" type="number" id="fa-ge" value="${(u.gameEarned||0).toFixed(2)}" step="0.01"></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+      <button class="btn-gold" onclick="faSave('${uid}')">💾 Save Changes</button>
+      <button class="rbtn" onclick="blockUser('${uid}',${!u.blocked});document.getElementById('fa-modal').classList.remove('open')">${u.blocked?'🔓 Unblock':'🚫 Block'}</button>
+    </div>
+  `;
+}
+
+function faSave(uid) {
+  const accs = S.accs();
+  const ui = accs.findIndex(a=>a.uid===uid);
+  if (ui===-1) return;
+  accs[ui].username = document.getElementById('fa-uname').value.trim() || accs[ui].username;
+  accs[ui].email = document.getElementById('fa-email').value.trim() || accs[ui].email;
+  accs[ui].password = document.getElementById('fa-pass').value.trim() || accs[ui].password;
+  accs[ui].balance = parseFloat(document.getElementById('fa-bal').value)||0;
+  accs[ui].deposited = parseFloat(document.getElementById('fa-dep').value)||0;
+  accs[ui].withdrawn = parseFloat(document.getElementById('fa-wd').value)||0;
+  accs[ui].vipLevel = parseInt(document.getElementById('fa-vip').value)||0;
+  accs[ui].gameClicks = parseInt(document.getElementById('fa-gc').value)||0;
+  accs[ui].gameEarned = parseFloat(document.getElementById('fa-ge').value)||0;
+  S.saveAccs(accs);
+  syncSession(uid);
+  toast('✅ User data saved!','success');
+  document.getElementById('fa-modal').classList.remove('open');
+}
+
+// ══════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════
+// Intercept deposit/withdraw submissions from CashPlus-1
+// Listen for storage changes (cross-tab sync)
+window.addEventListener('storage', e => {
+  if (['cp_dep_requests','cp_wd_requests','cp_accounts'].includes(e.key)) {
+    updateBadges();
+    const a=document.querySelector('.panel.active');
+    if(a) renderPanel(a.id.replace('p-',''));
+  }
+});
+
+renderHome();
+updateBadges();
+setInterval(()=>{
+  const a=document.querySelector('.panel.active');
+  if(a) renderPanel(a.id.replace('p-',''));
+  updateBadges();
+}, 30000);
+</script>
+</body>
+</html>
